@@ -85,6 +85,7 @@
 </script>
 <!-- ========================================== -->
 
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -133,6 +134,7 @@
           <h2 class="events__title" id="eventsTitle">Upcoming Events</h2>
         </div>
         <div class="events__nav">
+          <button class="events__arrow events__pause" id="eventsPause" type="button" aria-label="Pause automatic scrolling" aria-pressed="false">❚❚</button>
           <button class="events__arrow" id="eventsPrev" aria-label="Previous events" disabled>&#8249;</button>
           <button class="events__arrow" id="eventsNext" aria-label="Next events">&#8250;</button>
         </div>
@@ -571,16 +573,19 @@
     </div>
   </section>
 
-  <!-- ── MAP BANNER ── -->
-  <section class="map-banner-wrap">
-    <div class="map-banner">
-      <div class="map-banner__text">
-        <div class="section-label">Find Your Way</div>
-        <h2>Interactive Map — Coming Soon</h2>
-        <p>We're mapping every gem across Nairobi — from Karen to Westlands, Kilimani to Gigiri. Drop your location and find what's closest to you.</p>
+  <!-- ── MAP ── -->
+  <section class="map-section" id="map-section" aria-labelledby="mapTitle">
+    <div class="map-section__head">
+      <div>
+        <div class="section-label">Find your way</div>
+        <h2 class="section-title" id="mapTitle">Explore by Neighbourhood</h2>
+        <p class="map-section__sub">Tap an area to see its gems. Pins mark the centre of each neighbourhood, and every venue has exact directions in Google Maps.</p>
       </div>
-      <button class="btn-primary" onclick="alert('Map feature coming soon — follow us for updates!')">Notify Me 🗺️</button>
+      <button type="button" class="btn-primary" id="nearMeBtn">📍 Find gems near me</button>
     </div>
+    <p class="map-note" id="mapNote" role="status" aria-live="polite"></p>
+    <div id="map" class="map" role="region" aria-label="Map of Nairobi neighbourhoods with venues" hidden></div>
+    <div class="map-areas" id="mapAreas"></div>
   </section>
 
   <!-- ── FOOTER ── -->
@@ -605,6 +610,7 @@
       <div class="modal__body">
         <h2 class="modal__title" id="modalTitle"></h2>
         <p class="modal__desc" id="modalDesc"></p>
+        <p class="modal__link" id="modalLink" hidden></p>
         <div class="modal__info" id="modalInfo"></div>
         <div class="modal__actions">
           <a class="btn-primary" id="modalDirections" href="#" target="_blank" rel="noopener noreferrer">📍 Get Directions</a>
@@ -614,6 +620,7 @@
     </div>
   </div>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="script.js"></script>
 </body>
 </html>

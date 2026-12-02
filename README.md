@@ -19,3 +19,15 @@ The published sheet is public. Only put information there that you want visitors
 If the sheet can't be reached, the site falls back to `events.json`.
 
 Ticket links open in a new tab and get `utm_source=nairobigems` so organisers and analytics can see the referrals.
+
+## Venue website links
+
+In `script.js`, add the venue id and its link to `gemLinks` (website or Instagram). The link then shows under the description in that venue's pop-up. Venues without a link show nothing.
+
+## Neighbourhood map
+
+Pins sit at the centre of each neighbourhood (approximate) and list the venues in that area. Each venue's **Directions** button opens exact directions in Google Maps. "Find gems near me" works out the closest neighbourhood in the browser; the location is never sent anywhere. If the map library can't load, the neighbourhood list below it still works. Map tiles: OpenStreetMap contributors, CARTO.
+
+## Events carousel auto-scroll
+
+Advances every few seconds. It pauses on hover, focus, touch and when off-screen, there is a pause button, and it's switched off for visitors who prefer reduced motion.

@@ -207,6 +207,26 @@ document.querySelectorAll('.gem-card').forEach(card => {
 const modalOverlay = document.getElementById('modal');
 const modalClose   = document.getElementById('modalClose');
 
+
+/* ═══════════════════════════════════════════
+   VENUE WEBSITE LINKS
+   Add a venue id → URL (website or Instagram). Venues without one show no link.
+═══════════════════════════════════════════ */
+const gemLinks = {
+  nsk:    'https://www.simbacorp.com/hospitality/nairobi-street-kitchen/',
+  sarabi: 'https://www.marriott.com/hotels/hotel-information/restaurant/nboak-sankara-nairobi-autograph-collection/',
+  // k1: 'https://www.instagram.com/…',
+};
+
+function linkLabel(url) {
+  try {
+    const h = new URL(url).hostname.replace(/^www\./, '');
+    if (h.includes('instagram.com')) return 'Instagram';
+    if (h.includes('facebook.com'))  return 'Facebook';
+    return 'Website';
+  } catch (e) { return 'Website'; }
+}
+
 function openModal(id) {
   const g = gems[id];
   if (!g) return;
@@ -215,6 +235,18 @@ function openModal(id) {
     `<img src="${g.img}" alt="${g.title}" loading="lazy" />`;
   document.getElementById('modalTitle').textContent = g.title;
   document.getElementById('modalDesc').textContent  = g.desc;
+  const linkEl = document.getElementById('modalLink');
+  linkEl.textContent = '';
+  const gl = gemLinks[id] && safeUrl(gemLinks[id], false);
+  if (gl) {
+    const a = document.createElement('a');
+    a.href = gl; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.textContent = '🔗 ' + linkLabel(gl) + ' →';
+    linkEl.appendChild(a);
+    linkEl.hidden = false;
+  } else {
+    linkEl.hidden = true;
+  }
   document.getElementById('modalInfo').innerHTML = `
     <div class="info-chip">
       <div class="label">📍 Location</div>
@@ -567,3 +599,169 @@ if (eventsTrack) {
   eventsTrack.addEventListener('scroll', updateArrows, { passive: true });
   window.addEventListener('resize', updateArrows);
 }
+
+
+/* ═══════════════════════════════════════════
+   NEIGHBOURHOOD MAP
+   Pins sit at the centre of each area (approximate). Exact directions go to Google Maps.
+═══════════════════════════════════════════ */
+const AREAS = {
+  'Westlands':  [-1.2672, 36.8110],
+  'Parklands':  [-1.2640, 36.8180],
+  'CBD':        [-1.2864, 36.8172],
+  'Kilimani':   [-1.2900, 36.7850],
+  'Ngong Road': [-1.2995, 36.7890],
+  'Karen':      [-1.3190, 36.7100],
+  'Gigiri':     [-1.2310, 36.8040],
+};
+
+function areaOf(location) {
+  const l = String(location).toLowerCase();
+  return Object.keys(AREAS).find(a => l.includes(a.toLowerCase())) || null;
+}
+
+function mapsLink(g) {
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(g.title + ', ' + g.location + ', Kenya');
+}
+
+const areaVenues = {};
+Object.entries(gems).forEach(([id, g]) => {
+  const a = areaOf(g.location);
+  if (a) (areaVenues[a] = areaVenues[a] || []).push({ id, g });
+});
+
+function venueRow(id, g) {
+  const row = el('div', 'area-venue');
+  const open = el('button', 'area-venue__name', g.title);
+  open.type = 'button';
+  open.addEventListener('click', () => openModal(id));
+  const dir = el('a', 'area-venue__dir', 'Directions ↗');
+  dir.href = mapsLink(g); dir.target = '_blank'; dir.rel = 'noopener noreferrer';
+  dir.setAttribute('aria-label', 'Directions to ' + g.title + ' (opens Google Maps)');
+  row.appendChild(open); row.appendChild(dir);
+  return row;
+}
+
+(function initMap() {
+  const mapEl = document.getElementById('map');
+  const listEl = document.getElementById('mapAreas');
+  const noteEl = document.getElementById('mapNote');
+  const nearBtn = document.getElementById('nearMeBtn');
+  if (!listEl) return;
+
+  const names = Object.keys(AREAS).filter(a => areaVenues[a]).sort((a, b) => areaVenues[b].length - areaVenues[a].length);
+  let map = null; const markers = {};
+  const hasMap = typeof L !== 'undefined' && mapEl;
+
+  if (hasMap) {
+    mapEl.hidden = false;
+    map = L.map(mapEl, { scrollWheelZoom: false }).setView([-1.2850, 36.8000], 11);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+      maxZoom: 18,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    }).addTo(map);
+    names.forEach(name => {
+      const venues = areaVenues[name];
+      const icon = L.divIcon({ className: 'map-pin', html: '<span>' + venues.length + '</span>', iconSize: [34, 34], iconAnchor: [17, 17] });
+      const m = L.marker(AREAS[name], { icon, title: name + ' (' + venues.length + ' venues)', keyboard: true }).addTo(map);
+      const pop = el('div', 'map-pop');
+      pop.appendChild(el('strong', 'map-pop__title', name));
+      venues.forEach(v => pop.appendChild(venueRow(v.id, v.g)));
+      m.bindPopup(pop, { minWidth: 230, maxHeight: 200 });
+      markers[name] = m;
+    });
+    map.fitBounds(names.map(n => AREAS[n]), { padding: [40, 40] });
+  }
+
+  // Always-present list (also the fallback if the map library can't load)
+  names.forEach(name => {
+    const block = el('div', 'map-area');
+    const head = el('button', 'map-area__head', name + '  ·  ' + areaVenues[name].length);
+    head.type = 'button';
+    head.addEventListener('click', () => {
+      if (map && markers[name]) { map.flyTo(AREAS[name], 14, { duration: 0.8 }); markers[name].openPopup(); mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    });
+    block.appendChild(head);
+    areaVenues[name].forEach(v => block.appendChild(venueRow(v.id, v.g)));
+    listEl.appendChild(block);
+  });
+
+  // Find gems near me (location stays in the browser, nothing is sent anywhere)
+  function km(a, b) {
+    const R = 6371, rad = x => x * Math.PI / 180;
+    const dLat = rad(b[0] - a[0]), dLon = rad(b[1] - a[1]);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a[0])) * Math.cos(rad(b[0])) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  let userDot = null;
+  nearBtn.addEventListener('click', () => {
+    if (!navigator.geolocation) { noteEl.textContent = 'Your browser can\'t share location. Pick a neighbourhood below instead.'; return; }
+    noteEl.textContent = 'Finding you…';
+    navigator.geolocation.getCurrentPosition(pos => {
+      const me = [pos.coords.latitude, pos.coords.longitude];
+      const ranked = names.map(n => ({ n, d: km(me, AREAS[n]) })).sort((a, b) => a.d - b.d);
+      const best = ranked[0];
+      if (best.d > 60) { noteEl.textContent = 'You seem to be outside Nairobi. Browse the neighbourhoods below.'; return; }
+      noteEl.textContent = 'Closest area: ' + best.n + ' (about ' + (best.d < 1 ? 'under 1' : Math.round(best.d)) + ' km away). Your location stays on your device.';
+      if (map) {
+        if (userDot) userDot.remove();
+        userDot = L.circleMarker(me, { radius: 8, color: '#EFE6D6', weight: 2, fillColor: '#B84A33', fillOpacity: 1 }).addTo(map).bindTooltip('You are here');
+        map.fitBounds([me, AREAS[best.n]], { padding: [60, 60], maxZoom: 14 });
+        markers[best.n].openPopup();
+      }
+    }, () => { noteEl.textContent = 'Location permission was not given. Pick a neighbourhood below instead.'; }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+  });
+})();
+
+/* ═══════════════════════════════════════════
+   EVENTS CAROUSEL: gentle auto-scroll
+   Pauses on hover, focus, touch and when off-screen; has a pause button;
+   off entirely for visitors who prefer reduced motion.
+═══════════════════════════════════════════ */
+(function initAutoplay() {
+  if (!eventsTrack) return;
+  const pauseBtn = document.getElementById('eventsPause');
+  const section = document.getElementById('events');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const DELAY = 4500;          // ms between steps
+  const RESUME_AFTER = 12000;  // ms of quiet after the visitor interacts
+  let userPaused = reduce.matches;
+  let hovering = false, focused = false, inView = true;
+  let quietUntil = 0;
+
+  function setPaused(p) {
+    userPaused = p;
+    if (pauseBtn) {
+      pauseBtn.textContent = p ? '▶' : '❚❚';
+      pauseBtn.setAttribute('aria-pressed', p ? 'true' : 'false');
+      pauseBtn.setAttribute('aria-label', p ? 'Resume automatic scrolling' : 'Pause automatic scrolling');
+    }
+  }
+  setPaused(userPaused);
+  if (pauseBtn) pauseBtn.addEventListener('click', () => setPaused(!userPaused));
+
+  const touchQuiet = () => { quietUntil = Date.now() + RESUME_AFTER; };
+  ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(ev => eventsTrack.addEventListener(ev, touchQuiet, { passive: true }));
+  [eventsPrev, eventsNext, eventsFilters].forEach(n => n && n.addEventListener('click', touchQuiet));
+  eventsTrack.addEventListener('mouseenter', () => { hovering = true; });
+  eventsTrack.addEventListener('mouseleave', () => { hovering = false; });
+  section.addEventListener('focusin',  () => { focused = true; });
+  section.addEventListener('focusout', () => { focused = false; });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(es => { inView = es[0].isIntersecting; }, { threshold: 0.25 }).observe(section);
+  }
+
+  setInterval(() => {
+    if (userPaused || hovering || focused || !inView || document.hidden || Date.now() < quietUntil) return;
+    const cards = eventsTrack.querySelectorAll('.ev-card');
+    if (cards.length < 2) return;
+    const max = eventsTrack.scrollWidth - eventsTrack.clientWidth - 2;
+    if (max <= 0) return;
+    if (eventsTrack.scrollLeft >= max) {
+      eventsTrack.scrollTo({ left: 0, behavior: 'smooth' });
+    } else {
+      const gap = parseFloat(getComputedStyle(eventsTrack).columnGap) || 16;
+      eventsTrack.scrollBy({ left: cards[0].getBoundingClientRect().width + gap, behavior: 'smooth' });
+    }
+  }, DELAY);
+})();
