@@ -1135,3 +1135,10 @@ button.ev-btn { border: 0; cursor: pointer; font-family: var(--font-body); }
 @media (max-width: 768px) {
   .events__filters { padding-left: 1.25rem; padding-right: 1.25rem; }
 }
+
+/* Tighter hero so the events show higher up the page */
+.hero--compact .hero__accent { display: inline; }
+.hero--compact { padding-top: 6rem; }
+.hero--compact .hero__title { font-size: clamp(2.4rem, 5.5vw, 4.2rem); margin-bottom: 0.75rem; }
+.hero--compact .hero__sub { margin-bottom: 1.75rem; }
+@media (max-width: 768px) { .hero--compact { padding-top: 5rem; } }
