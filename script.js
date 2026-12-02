@@ -234,6 +234,13 @@ function openModal(id) {
     </div>
   `;
 
+  const place = `${g.title}, ${g.location}`;
+  document.getElementById('modalDirections').href =
+    'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place + ', Kenya');
+  const pageUrl = location.origin + location.pathname;
+  document.getElementById('modalShare').href =
+    'https://wa.me/?text=' + encodeURIComponent(`${g.title} (${g.location}): ${g.vibe}. Found on Nairobi Gems ${pageUrl}`);
+
   modalOverlay.classList.add('open');
   document.body.style.overflow = 'hidden';
 }

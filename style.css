@@ -1142,3 +1142,9 @@ button.ev-btn { border: 0; cursor: pointer; font-family: var(--font-body); }
 .hero--compact .hero__title { font-size: clamp(2.4rem, 5.5vw, 4.2rem); margin-bottom: 0.75rem; }
 .hero--compact .hero__sub { margin-bottom: 1.75rem; }
 @media (max-width: 768px) { .hero--compact { padding-top: 5rem; } }
+
+/* ── Venue modal actions ── */
+.modal__actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 1.25rem; }
+.modal__actions > a { flex: 1 1 180px; text-align: center; display: inline-block; padding: 13px 18px; border-radius: var(--radius-sm); font-weight: 500; font-size: 14px; }
+.btn-secondary { border: 1px solid var(--border-hover); color: var(--text); background: transparent; transition: border-color var(--transition), background var(--transition); }
+.btn-secondary:hover { border-color: var(--gold); background: rgba(201, 161, 91, 0.08); opacity: 1; }
