@@ -284,3 +284,279 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
     }
   });
 });
+
+/* ═══════════════════════════════════════════
+   EVENTS CAROUSEL
+   Sources: published Google Sheet CSV (optional) + events.json
+   events.json can hold dated events and weekly recurring ones ("weekdays").
+═══════════════════════════════════════════ */
+// Paste your published Google Sheet CSV link between the quotes (see README.md).
+const EVENTS_CSV_URL  = '';
+const EVENTS_JSON_URL = 'events.json';
+const EVENTS_MAX      = 12;
+const WEEKLY_LOOKAHEAD_DAYS = 7;
+const EVENTS_UTM      = { utm_source: 'nairobigems', utm_medium: 'events_carousel' };
+
+const eventsTrack = document.getElementById('eventsTrack');
+const eventsPrev  = document.getElementById('eventsPrev');
+const eventsNext  = document.getElementById('eventsNext');
+const eventsFilters = document.getElementById('eventsFilters');
+const statEvents  = document.getElementById('statEvents');
+let allEvents = [];
+let activeFilter = 'all';
+
+function nairobiToday() {
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Nairobi' }); // YYYY-MM-DD
+}
+function addDays(iso, n) {
+  const d = new Date(iso + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+function weekdayOf(iso) { return new Date(iso + 'T00:00:00Z').getUTCDay(); } // Sun=0
+
+function parseCSV(text) {
+  const rows = [];
+  let row = [], field = '', inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQuotes) {
+      if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
+      else if (c === '"') inQuotes = false;
+      else field += c;
+    } else if (c === '"') inQuotes = true;
+    else if (c === ',') { row.push(field); field = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(field); field = '';
+      if (row.some(v => v.trim() !== '')) rows.push(row);
+      row = [];
+    } else field += c;
+  }
+  row.push(field);
+  if (row.some(v => v.trim() !== '')) rows.push(row);
+  if (!rows.length) return [];
+  const keys = rows[0].map(k => k.trim().toLowerCase().replace(/[\s-]+/g, '_'));
+  return rows.slice(1).map(r => {
+    const o = {};
+    keys.forEach((k, i) => { o[k] = (r[i] || '').trim(); });
+    return o;
+  });
+}
+
+function safeUrl(u, allowRelative) {
+  if (!u) return '';
+  try {
+    const url = new URL(u, allowRelative ? location.href : undefined);
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return '';
+    return (allowRelative && !/^https?:/i.test(u)) ? u : url.href;
+  } catch (e) { return ''; }
+}
+
+function toSnake(o) {
+  return Object.fromEntries(Object.entries(o).map(([k, v]) => [k.replace(/([A-Z])/g, '_$1').toLowerCase(), v]));
+}
+
+// Turn one raw record into zero or more concrete, dated events.
+function expandEvent(raw, today) {
+  const title = String(raw.title || '').trim();
+  if (!title) return [];
+  const venueId = String(raw.venue_id || '').trim();
+  const gem = (venueId && gems[venueId]) || null;
+  const base = {
+    title,
+    time:     String(raw.time || '').trim(),
+    venue:    String(raw.venue || '').trim() || (gem ? gem.title + ' · ' + String(gem.location).split(',')[0] : ''),
+    price:    String(raw.price || '').trim(),
+    category: String(raw.category || '').trim(),
+    image:    safeUrl(raw.image, true) || (gem ? gem.img : ''),
+    ticket:   safeUrl(raw.ticket_url || raw.ticketurl, false),
+    venueId:  gem ? venueId : '',
+    sample:   String(raw.sample || '').toLowerCase() === 'true' || raw.sample === true,
+    weekly:   false,
+  };
+
+  // Weekly recurring: "weekdays": [4] or "4,5" (Sun=0 … Sat=6)
+  let wd = raw.weekdays;
+  if (typeof wd === 'string') wd = wd.split(/[,\s]+/).filter(Boolean);
+  if (Array.isArray(wd) && wd.length) {
+    const days = wd.map(Number).filter(n => n >= 0 && n <= 6);
+    const out = [];
+    for (let i = 0; i < WEEKLY_LOOKAHEAD_DAYS; i++) {
+      const date = addDays(today, i);
+      if (days.includes(weekdayOf(date))) out.push({ ...base, date, weekly: true });
+    }
+    return out;
+  }
+
+  let date = String(raw.date || '').trim();
+  if (!date && raw.days_from_now !== undefined && raw.days_from_now !== '') {
+    date = addDays(today, Number(raw.days_from_now));
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return [];
+  return [{ ...base, date }];
+}
+
+function ticketHref(url) {
+  try {
+    const u = new URL(url);
+    Object.entries(EVENTS_UTM).forEach(([k, v]) => { if (!u.searchParams.has(k)) u.searchParams.set(k, v); });
+    return u.href;
+  } catch (e) { return url; }
+}
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+function dayLabel(iso, today) {
+  if (iso === today) return 'Tonight';
+  if (iso === addDays(today, 1)) return 'Tomorrow';
+  return new Date(iso + 'T00:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' });
+}
+
+function buildEventCard(ev, today) {
+  const d = new Date(ev.date + 'T00:00:00Z');
+  const card = el('article', 'ev-card');
+
+  const imgWrap = el('div', 'ev-card__img');
+  if (ev.image) {
+    const img = document.createElement('img');
+    img.src = ev.image; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+    img.addEventListener('error', () => img.remove());
+    imgWrap.appendChild(img);
+  }
+  const date = el('div', 'ev-date');
+  date.appendChild(el('span', 'ev-date__day', dayLabel(ev.date, today)));
+  date.appendChild(el('span', 'ev-date__num',
+    d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })));
+  imgWrap.appendChild(date);
+  if (ev.category) imgWrap.appendChild(el('span', 'ev-cat', ev.category));
+  if (ev.sample)   imgWrap.appendChild(el('span', 'ev-sample', 'Sample event'));
+  else if (ev.weekly) imgWrap.appendChild(el('span', 'ev-sample', 'Weekly'));
+  card.appendChild(imgWrap);
+
+  const body = el('div', 'ev-card__body');
+  body.appendChild(el('h3', 'ev-card__title', ev.title));
+  const meta = [ev.venue && '📍 ' + ev.venue, ev.time && '⏰ ' + ev.time].filter(Boolean).join('  ·  ');
+  if (meta) body.appendChild(el('p', 'ev-card__meta', meta));
+
+  const foot = el('div', 'ev-card__foot');
+  foot.appendChild(el('span', 'ev-card__price', ev.price));
+  if (ev.ticket) {
+    const a = el('a', 'ev-btn', 'Get tickets →');
+    a.href = ticketHref(ev.ticket);
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.setAttribute('aria-label', 'Get tickets for ' + ev.title + ' (opens in a new tab)');
+    foot.appendChild(a);
+  } else if (ev.venueId) {
+    const b = el('button', 'ev-btn', 'See venue →');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'See details for ' + ev.venue);
+    b.addEventListener('click', () => openModal(ev.venueId));
+    foot.appendChild(b);
+  } else {
+    foot.appendChild(el('span', 'ev-btn ev-btn--off', 'Details soon'));
+  }
+  body.appendChild(foot);
+  card.appendChild(body);
+  return card;
+}
+
+function updateArrows() {
+  if (!eventsTrack) return;
+  const max = eventsTrack.scrollWidth - eventsTrack.clientWidth - 2;
+  eventsPrev.disabled = eventsTrack.scrollLeft <= 2;
+  eventsNext.disabled = eventsTrack.scrollLeft >= max;
+}
+
+function filterEvents(list, f, today) {
+  if (f === 'tonight') return list.filter(e => e.date === today);
+  if (f === 'weekend') return list.filter(e => [5, 6, 0].includes(weekdayOf(e.date)));
+  return list;
+}
+
+function renderEvents() {
+  const today = nairobiToday();
+  const list = filterEvents(allEvents, activeFilter, today).slice(0, EVENTS_MAX);
+  eventsTrack.innerHTML = '';
+  eventsTrack.scrollLeft = 0;
+  if (!list.length) {
+    const msg = activeFilter === 'all'
+      ? 'New events are added every week. '
+      : 'Nothing listed for this filter yet. ';
+    const p = el('p', 'events__status', msg);
+    const a = el('a', '', 'Know one? Submit it →');
+    a.href = 'mailto:hello@nairobigems.netlify.app?subject=Submit%20an%20event';
+    p.appendChild(a);
+    eventsTrack.appendChild(p);
+  } else {
+    list.forEach(ev => eventsTrack.appendChild(buildEventCard(ev, today)));
+  }
+  updateArrows();
+}
+
+function updateStat() {
+  if (!statEvents) return;
+  const today = nairobiToday();
+  const end = addDays(today, 7);
+  const n = allEvents.filter(e => e.date >= today && e.date < end).length;
+  if (n > 0) statEvents.textContent = String(n);
+}
+
+async function loadSource(url, type) {
+  const res = await fetch(url, { cache: 'no-store' });
+  if (!res.ok) throw new Error(res.status);
+  const raw = type === 'csv' ? parseCSV(await res.text()) : await res.json();
+  return (Array.isArray(raw) ? raw : []).map(r => type === 'csv' ? r : toSnake(r));
+}
+
+async function fetchEvents() {
+  const today = nairobiToday();
+  let records = [];
+  let ok = false;
+  if (EVENTS_CSV_URL) {
+    try { records = records.concat(await loadSource(EVENTS_CSV_URL, 'csv')); ok = true; } catch (e) { /* ignore */ }
+  }
+  try { records = records.concat(await loadSource(EVENTS_JSON_URL, 'json')); ok = true; } catch (e) { /* ignore */ }
+  if (!ok) return null;
+  return records
+    .flatMap(r => expandEvent(r, today))
+    .filter(ev => ev.date >= today)
+    .sort((a, b) => a.date.localeCompare(b.date) || Number(a.weekly) - Number(b.weekly));
+}
+
+if (eventsTrack) {
+  fetchEvents().then(list => {
+    if (list === null) {
+      eventsTrack.innerHTML = '';
+      eventsTrack.appendChild(el('p', 'events__status', 'Events could not be loaded right now. Please check back soon.'));
+      return;
+    }
+    allEvents = list;
+    renderEvents();
+    updateStat();
+  });
+  if (eventsFilters) {
+    eventsFilters.addEventListener('click', e => {
+      const btn = e.target.closest('[data-filter]');
+      if (!btn) return;
+      activeFilter = btn.dataset.filter;
+      eventsFilters.querySelectorAll('[data-filter]').forEach(b => {
+        const on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      renderEvents();
+    });
+  }
+  const step = () => Math.max(240, Math.round(eventsTrack.clientWidth * 0.8));
+  eventsPrev.addEventListener('click', () => eventsTrack.scrollBy({ left: -step(), behavior: 'smooth' }));
+  eventsNext.addEventListener('click', () => eventsTrack.scrollBy({ left:  step(), behavior: 'smooth' }));
+  eventsTrack.addEventListener('scroll', updateArrows, { passive: true });
+  window.addEventListener('resize', updateArrows);
+}
