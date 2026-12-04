@@ -1256,3 +1256,5 @@ button.ev-btn { border: 0; cursor: pointer; font-family: var(--font-body); }
 .leaflet-container a.area-venue__dir { color: var(--gold); }
 .leaflet-container a.area-venue__dir:hover { color: var(--gold-light); }
 .leaflet-popup-content .area-venue:first-of-type { border-top: 0; }
+
+.ev-card__src { font-size: 11px; color: var(--text-faint); letter-spacing: 0.02em; }

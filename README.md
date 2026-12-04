@@ -31,3 +31,7 @@ Pins sit at the centre of each neighbourhood (approximate) and list the venues i
 ## Events carousel auto-scroll
 
 Advances every few seconds. It pauses on hover, focus, touch and when off-screen, there is a pause button, and it's switched off for visitors who prefer reduced motion.
+
+## Weekly events update
+
+Each week the dated events in `events.json` are refreshed from public listing pages (MOOKH, Hustle, Ticketsasa, KenyaBuzz). Each event keeps its `ticket_url`, its poster `image` (linked from the organiser's page, not copied) and a `source` that shows as "Tickets via …" on the card. Past events drop off automatically; weekly venue nights fill the remaining slots.

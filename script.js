@@ -332,7 +332,8 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
 // Paste your published Google Sheet CSV link between the quotes (see README.md).
 const EVENTS_CSV_URL  = '';
 const EVENTS_JSON_URL = 'events.json';
-const EVENTS_MAX      = 12;
+const EVENTS_MAX      = 16;
+const EVENTS_MAX_DATED = 12;
 const WEEKLY_LOOKAHEAD_DAYS = 7;
 const EVENTS_UTM      = { utm_source: 'nairobigems', utm_medium: 'events_carousel' };
 
@@ -411,6 +412,7 @@ function expandEvent(raw, today) {
     image:    safeUrl(raw.image, true) || (gem ? gem.img : ''),
     ticket:   safeUrl(raw.ticket_url || raw.ticketurl, false),
     venueId:  gem ? venueId : '',
+    source:   String(raw.source || '').trim(),
     sample:   String(raw.sample || '').toLowerCase() === 'true' || raw.sample === true,
     weekly:   false,
   };
@@ -464,7 +466,7 @@ function buildEventCard(ev, today) {
   const imgWrap = el('div', 'ev-card__img');
   if (ev.image) {
     const img = document.createElement('img');
-    img.src = ev.image; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+    img.referrerPolicy = 'no-referrer'; img.src = ev.image; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
     img.addEventListener('error', () => img.remove());
     imgWrap.appendChild(img);
   }
@@ -482,6 +484,7 @@ function buildEventCard(ev, today) {
   body.appendChild(el('h3', 'ev-card__title', ev.title));
   const meta = [ev.venue && '📍 ' + ev.venue, ev.time && '⏰ ' + ev.time].filter(Boolean).join('  ·  ');
   if (meta) body.appendChild(el('p', 'ev-card__meta', meta));
+  if (ev.source) body.appendChild(el('p', 'ev-card__src', 'Tickets via ' + ev.source));
 
   const foot = el('div', 'ev-card__foot');
   foot.appendChild(el('span', 'ev-card__price', ev.price));
@@ -519,9 +522,17 @@ function filterEvents(list, f, today) {
   return list;
 }
 
+// Ticketed (dated) events always get a place; weekly venue nights fill the remaining slots.
+function pickVisible(list) {
+  const dated  = list.filter(e => !e.weekly).slice(0, EVENTS_MAX_DATED);
+  const weekly = list.filter(e => e.weekly).slice(0, Math.max(0, EVENTS_MAX - dated.length));
+  return dated.concat(weekly)
+    .sort((a, b) => a.date.localeCompare(b.date) || Number(a.weekly) - Number(b.weekly));
+}
+
 function renderEvents() {
   const today = nairobiToday();
-  const list = filterEvents(allEvents, activeFilter, today).slice(0, EVENTS_MAX);
+  const list = pickVisible(filterEvents(allEvents, activeFilter, today));
   eventsTrack.innerHTML = '';
   eventsTrack.scrollLeft = 0;
   if (!list.length) {

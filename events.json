@@ -1,9 +1,173 @@
 [
-  { "title": "Reggae Thursdays",            "weekdays": [4],    "venue_id": "k1",        "category": "Nightlife" },
-  { "title": "Thursday Jazz Sessions",      "weekdays": [4],    "venue_id": "masshouse", "category": "Live Music" },
-  { "title": "Friday & Saturday Nights",    "weekdays": [5, 6], "venue_id": "k1",        "category": "Nightlife", "time": "from 9pm", "price": "Entry from KES 500" },
-  { "title": "Latin, Afrobeats & R&B Nights","weekdays": [5, 6], "venue_id": "havana",    "category": "Nightlife", "time": "until 4am" },
-  { "title": "Weekend Live Bands & DJs",    "weekdays": [6],    "venue_id": "masshouse", "category": "Live Music" },
-  { "title": "Sunday Brunch",               "weekdays": [0],    "venue_id": "yunion",    "category": "Brunch" },
-  { "title": "Sunday Afternoon in the Garden","weekdays": [0],  "venue_id": "kettel",    "category": "Outdoors" }
+  {
+    "title": "Cinema in Nature: Jamhuri Edition",
+    "date": "2026-12-05",
+    "time": "10am",
+    "venue": "Karura Forest",
+    "price": "From KES 1,240",
+    "category": "Outdoors",
+    "image": "https://mookh-v3-public.lon1.digitaloceanspaces.com/events/event-featured-1796035835204-0slzf.png",
+    "ticket_url": "https://mookh.com/cinemainnaturejamhuriedition/",
+    "source": "MOOKH"
+  },
+  {
+    "title": "Tua: Kikao Edition",
+    "date": "2026-12-05",
+    "time": "11:30am",
+    "venue": "Arboretum",
+    "price": "From KES 800",
+    "category": "Event",
+    "image": "https://mookh-v3-public.lon1.digitaloceanspaces.com/events/event-featured-1795624159856-vb42wc.jpeg",
+    "ticket_url": "https://mookh.com/tuakikaoedition/",
+    "source": "MOOKH"
+  },
+  {
+    "title": "The Other Way",
+    "date": "2026-12-05",
+    "time": "2pm",
+    "venue": "Nairobi Street Kitchen, Mpaka Rd",
+    "price": "From KES 2,500",
+    "category": "Event",
+    "image": "https://mookh-v3-public.lon1.digitaloceanspaces.com/events/event-featured-1792650992648-clrn3o.jpeg",
+    "ticket_url": "https://mookh.com/theotherway/",
+    "source": "MOOKH"
+  },
+  {
+    "title": "Afro Hours X DS",
+    "date": "2026-12-05",
+    "time": "5pm",
+    "venue": "GemSuites Riverside",
+    "price": "From KES 1,000",
+    "category": "Party",
+    "image": "https://mookh-v3-public.lon1.digitaloceanspaces.com/events/event-featured-1796043671944-yau68.jpeg",
+    "ticket_url": "https://mookh.com/afrohoursxds/",
+    "source": "MOOKH"
+  },
+  {
+    "title": "Moonshine in Nairobi",
+    "date": "2026-12-05",
+    "time": "6:25pm",
+    "venue": "RIFT, Mpaka Rd",
+    "price": "From KES 1,000",
+    "category": "Nightlife",
+    "image": "https://mookh-v3-public.lon1.digitaloceanspaces.com/events/event-featured-1795448189734-efciz7.jpeg",
+    "ticket_url": "https://mookh.com/moonshineinnairobi/",
+    "source": "MOOKH"
+  },
+  {
+    "title": "Naja",
+    "date": "2026-12-05",
+    "time": "10pm",
+    "venue": "The Mall, Waiyaki Way",
+    "price": "From KES 500",
+    "category": "Nightlife",
+    "image": "https://mookh-v3-public.lon1.digitaloceanspaces.com/events/event-featured-1795875870934-w39f1k.png",
+    "ticket_url": "https://mookh.com/naja-00a40e/",
+    "source": "MOOKH"
+  },
+  {
+    "title": "Mini Mornings at Unseen: December",
+    "date": "2026-12-06",
+    "time": "10am",
+    "venue": "Unseen Nairobi, Wood Ave",
+    "price": "KES 650",
+    "category": "Event",
+    "image": "https://mookh-v3-public.lon1.digitaloceanspaces.com/events/event-featured-1795692878848-1ben8f.png",
+    "ticket_url": "https://mookh.com/minimorningsatunseendecember/",
+    "source": "MOOKH"
+  },
+  {
+    "title": "Christmas Canapés & Mulled Wine",
+    "date": "2026-12-11",
+    "time": "6:30pm",
+    "venue": "Jikoni Studio, Ngara Rd",
+    "price": "From KES 5,000",
+    "category": "Food & Drink",
+    "image": "https://mookh-v3-public.lon1.digitaloceanspaces.com/events/event-featured-1794473270523-13oss.png",
+    "ticket_url": "https://mookh.com/christmascanapesmulledwine/",
+    "source": "MOOKH"
+  },
+  {
+    "title": "INDVSTRY Exchange Welcome Mixer",
+    "date": "2026-12-11",
+    "time": "9pm",
+    "venue": "Cavalli @ The Manor, Westlands",
+    "price": "From KES 2,500",
+    "category": "Nightlife",
+    "image": "https://mookh-v3-public.lon1.digitaloceanspaces.com/events/event-featured-1795402353327-eqp7od.jpg",
+    "ticket_url": "https://mookh.com/indvstryexchangeofficialwelcomemixer/",
+    "source": "MOOKH"
+  },
+  {
+    "title": "Sunset Boulevard",
+    "date": "2026-12-12",
+    "time": "2pm",
+    "venue": "ZAHABU, The Mall",
+    "price": "From KES 1,350",
+    "category": "Party",
+    "image": "https://mookh-v3-public.lon1.digitaloceanspaces.com/events/event-featured-1792759436982-2dg1cq.jpg",
+    "ticket_url": "https://mookh.com/sunsetboulevard/",
+    "source": "MOOKH"
+  },
+  {
+    "title": "Reggae Thursdays",
+    "weekdays": [
+      4
+    ],
+    "venue_id": "k1",
+    "category": "Nightlife"
+  },
+  {
+    "title": "Thursday Jazz Sessions",
+    "weekdays": [
+      4
+    ],
+    "venue_id": "masshouse",
+    "category": "Live Music"
+  },
+  {
+    "title": "Friday & Saturday Nights",
+    "weekdays": [
+      5,
+      6
+    ],
+    "venue_id": "k1",
+    "category": "Nightlife",
+    "time": "from 9pm",
+    "price": "Entry from KES 500"
+  },
+  {
+    "title": "Latin, Afrobeats & R&B Nights",
+    "weekdays": [
+      5,
+      6
+    ],
+    "venue_id": "havana",
+    "category": "Nightlife",
+    "time": "until 4am"
+  },
+  {
+    "title": "Weekend Live Bands & DJs",
+    "weekdays": [
+      6
+    ],
+    "venue_id": "masshouse",
+    "category": "Live Music"
+  },
+  {
+    "title": "Sunday Brunch",
+    "weekdays": [
+      0
+    ],
+    "venue_id": "yunion",
+    "category": "Brunch"
+  },
+  {
+    "title": "Sunday Afternoon in the Garden",
+    "weekdays": [
+      0
+    ],
+    "venue_id": "kettel",
+    "category": "Outdoors"
+  }
 ]
