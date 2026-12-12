@@ -35,3 +35,6 @@ Advances every few seconds. It pauses on hover, focus, touch and when off-screen
 ## Weekly events update
 
 Each week the dated events in `events.json` are refreshed from public listing pages (MOOKH, Hustle, Ticketsasa, KenyaBuzz). Each event keeps its `ticket_url`, its poster `image` (linked from the organiser's page, not copied) and a `source` that shows as "Tickets via …" on the card. Past events drop off automatically; weekly venue nights fill the remaining slots.
+
+## Venue menus
+`gemMenus` in `script.js` (venue id → `{highlights, url?, file?}`) shows a "Menu highlights" block in the venue modal. Add a `url` (menu page/Instagram) or drop a PDF/image in `menus/` and set `file: 'menus/name.pdf'` to get a "View full menu" button. Venues without an entry show nothing.

@@ -212,6 +212,20 @@ const modalClose   = document.getElementById('modalClose');
    VENUE WEBSITE LINKS
    Add a venue id → URL (website or Instagram). Venues without one show no link.
 ═══════════════════════════════════════════ */
+// Menus: `highlights` come only from each venue's own description (no invented prices).
+// Add `url` (link to the venue's menu page/PDF/Instagram) or `file` (e.g. 'menus/k1.pdf') when you have one.
+const gemMenus = {
+  urban:       { highlights: ['Breakfast platters', 'Weekend dinner'] },
+  nsk:         { highlights: ['Nyama choma', 'Street-food plates'] },
+  blacksamurai:{ highlights: ['Signature cocktails'] },
+  yunion:      { highlights: ['Pancake stacks', 'Mimosas', 'Brunch plates'] },
+  kettel:      { highlights: ['Garden grills', 'Cold drinks'] },
+  kahani:      { highlights: ['Indian-inspired menu'] },
+  alchemist:   { highlights: ['Manga-style cocktail menu', 'African-inspired spirits'] },
+  sarabi:      { highlights: ['Rooftop cocktail menu'] },
+  brew:        { highlights: ['Asian-inspired cuisine', 'Curated cocktail menu', 'Brunch'] },
+};
+
 const gemLinks = {
   nsk:    'https://www.simbacorp.com/hospitality/nairobi-street-kitchen/',
   sarabi: 'https://www.marriott.com/hotels/hotel-information/restaurant/nboak-sankara-nairobi-autograph-collection/',
@@ -246,6 +260,30 @@ function openModal(id) {
     linkEl.hidden = false;
   } else {
     linkEl.hidden = true;
+  }
+  const menuEl = document.getElementById('modalMenu');
+  menuEl.textContent = '';
+  const m = gemMenus[id];
+  if (m) {
+    const h = document.createElement('h4');
+    h.textContent = '🍽️ Menu highlights';
+    menuEl.appendChild(h);
+    if (m.highlights && m.highlights.length) {
+      const ul = document.createElement('ul');
+      m.highlights.forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+      menuEl.appendChild(ul);
+    }
+    const mu = m.url ? safeUrl(m.url, false) : (m.file && /^menus\/[\w.-]+$/.test(m.file) ? m.file : null);
+    if (mu) {
+      const a = document.createElement('a');
+      a.href = mu; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.className = 'btn-secondary menu-btn';
+      a.textContent = 'View full menu →';
+      menuEl.appendChild(a);
+    }
+    menuEl.hidden = false;
+  } else {
+    menuEl.hidden = true;
   }
   document.getElementById('modalInfo').innerHTML = `
     <div class="info-chip">
