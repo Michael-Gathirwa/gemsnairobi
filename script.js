@@ -582,7 +582,7 @@ function renderEvents() {
       : 'Nothing listed for this filter yet. ';
     const p = el('p', 'events__status', msg);
     const a = el('a', '', 'Know one? Submit it →');
-    a.href = 'mailto:hello@nairobigems.netlify.app?subject=Submit%20an%20event';
+    a.href = 'mailto:michaelgkiberenge@gmail.com?subject=Submit%20an%20event';
     p.appendChild(a);
     eventsTrack.appendChild(p);
   } else {
