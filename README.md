@@ -38,3 +38,5 @@ Each week the dated events in `events.json` are refreshed from public listing pa
 
 ## Venue menus
 `gemMenus` in `script.js` (venue id → `{highlights, url?, file?}`) shows a "Menu highlights" block in the venue modal. Add a `url` (menu page/Instagram) or drop a PDF/image in `menus/` and set `file: 'menus/name.pdf'` to get a "View full menu" button. Venues without an entry show nothing.
+
+**Rule:** every events carousel entry must have a valid `ticket_url` (http/https). Entries without one are skipped, so every card has a "Get tickets" button. Weekly venue nights without an online ticket page belong on the venue cards, not the carousel; a weekly entry with a `ticket_url` still works.

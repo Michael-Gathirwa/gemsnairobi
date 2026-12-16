@@ -455,6 +455,9 @@ function expandEvent(raw, today) {
     weekly:   false,
   };
 
+  // Every carousel card must lead to a ticket page: no valid ticket link, no card.
+  if (!base.ticket) return [];
+
   // Weekly recurring: "weekdays": [4] or "4,5" (Sun=0 … Sat=6)
   let wd = raw.weekdays;
   if (typeof wd === 'string') wd = wd.split(/[,\s]+/).filter(Boolean);
